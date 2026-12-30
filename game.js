@@ -10,7 +10,10 @@ const chars=[
 {name:'THAD',weapon:'SCRAP BLASTER',desc:'Tough survivor with a wide scrap burst.',skill:'SCRAP STORM',color:'#55d6a5',speed:230,rate:.3,damage:2,hp:6},
 {name:'DOLL',weapon:'PSI NEEDLES',desc:'Fast shots and a dangerous Solver pulse.',skill:'PSI NOVA',color:'#f06b9b',speed:245,rate:.27,damage:2,hp:4},
 {name:'ALICE',weapon:'JUNK CANNON',desc:'Slow but powerful with extra health.',skill:'JUNK ERUPTION',color:'#c4a06a',speed:195,rate:.5,damage:3,hp:7},
-{name:'KHAN',weapon:'DOORBREAKER',desc:'Heavily armored and built to endure.',skill:'FORTIFY',color:'#7ca8ff',speed:205,rate:.34,damage:2,hp:8},\n{name:'LIZZY',weapon:'GLAMOUR BLASTER',desc:'Quick shots and nimble movement.',skill:'SPOTLIGHT',color:'#ff80c8',speed:260,rate:.2,damage:1,hp:4},\n{name:'REBECCA',weapon:'CHAOS CANNON',desc:'Heavy firepower with a risky playstyle.',skill:'MAYHEM',color:'#ff985e',speed:215,rate:.42,damage:3,hp:5},\n{name:'NORI',weapon:'ABSOLUTE SOLVER',desc:'A powerful Solver user with high damage.',skill:'SOLVER SURGE',color:'#9b7cff',speed:220,rate:.38,damage:3,hp:5}];
+{name:'KHAN',weapon:'DOORBREAKER',desc:'Heavily armored and built to endure.',skill:'FORTIFY',color:'#7ca8ff',speed:205,rate:.34,damage:2,hp:8},
+{name:'LIZZY',weapon:'GLAMOUR BLASTER',desc:'Quick shots and nimble movement.',skill:'SPOTLIGHT',color:'#ff80c8',speed:260,rate:.2,damage:1,hp:4},
+{name:'REBECCA',weapon:'CHAOS CANNON',desc:'Heavy firepower with a risky playstyle.',skill:'MAYHEM',color:'#ff985e',speed:215,rate:.42,damage:3,hp:5},
+{name:'NORI',weapon:'ABSOLUTE SOLVER',desc:'A powerful Solver user with high damage.',skill:'SOLVER SURGE',color:'#9b7cff',speed:220,rate:.38,damage:3,hp:5}];
 let raf=0,selected=0,run=null,last=0,keys={},aim={x:0,y:0},stick={x:0,y:0},firing=false,paused=false,save=JSON.parse(localStorage.getItem('gunfall-save')||'{}');
 save.best=save.best||0;save.scrap=save.scrap||0;save.kills=save.kills||0;save.highWave=save.highWave||0;save.rooms=save.rooms||0;save.chars=save.chars||['UZI','V','N','J'];save.weapons=save.weapons||['RAILGUN','SIDEARM'];save.achievements=save.achievements||[];
 $('best').textContent='BEST '+save.best;$('scrap').textContent='SCRAP '+save.scrap;
@@ -124,7 +127,10 @@ if(save.highWave>=10){save.chars.push('CYN');unlock('cyn','SURVIVOR — CYN UNLO
 if(save.kills>=100){save.chars.push('THAD');unlock('thad','SCRAP HERO — THAD UNLOCKED')}
 if(save.highWave>=6){save.chars.push('DOLL');unlock('doll','PSI SURVIVOR — DOLL UNLOCKED')}
 if(save.highWave>=15){save.chars.push('ALICE');unlock('alice','WASTELAND — ALICE UNLOCKED')}
-if(save.highWave>=20){save.chars.push('KHAN');unlock('khan','DOOR DEFENDER — KHAN UNLOCKED')}\nif(save.highWave>=8){save.chars.push('LIZZY');unlock('lizzy','POPULARITY — LIZZY UNLOCKED')}\nif(save.highWave>=12){save.chars.push('REBECCA');unlock('rebecca','MAYHEM — REBECCA UNLOCKED')}\nif(save.highWave>=25){save.chars.push('NORI');unlock('nori','SOLVER LEGACY — NORI UNLOCKED')}
+if(save.highWave>=20){save.chars.push('KHAN');unlock('khan','DOOR DEFENDER — KHAN UNLOCKED')}
+if(save.highWave>=8){save.chars.push('LIZZY');unlock('lizzy','POPULARITY — LIZZY UNLOCKED')}
+if(save.highWave>=12){save.chars.push('REBECCA');unlock('rebecca','MAYHEM — REBECCA UNLOCKED')}
+if(save.highWave>=25){save.chars.push('NORI');unlock('nori','SOLVER LEGACY — NORI UNLOCKED')}
 [['SMG',3],['BURST',5],['SHOTGUN',8],['PLASMA',12]].forEach(([name,wave])=>{if(save.highWave>=wave&&!save.weapons.includes(name)){save.weapons.push(name);unlock(name.toLowerCase(),name+' UNLOCKED')}});
 save.chars=[...new Set(save.chars)];localStorage.setItem('gunfall-save',JSON.stringify(save));roster();refreshArmory();localStorage.setItem('gunfall-save',JSON.stringify(save));$('best').textContent='BEST '+save.best;$('scrap').textContent='SCRAP '+save.scrap;$('resultTitle').textContent=won?'FLOOR CLEARED':'DRONE DESTROYED';$('resultText').textContent='Score '+r.score+' · Kills '+r.kills+' · Scrap collected '+r.scrap+' · Reached floor '+r.floor+' · Wave '+r.totalWave;run=null;$('game').classList.add('hidden');$('result').classList.remove('hidden')}
 
