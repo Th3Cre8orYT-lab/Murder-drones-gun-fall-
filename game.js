@@ -141,7 +141,37 @@ save.chars=[...new Set(save.chars)];localStorage.setItem('gunfall-save',JSON.str
 const spriteNames=[...chars.map(c=>c.name.toLowerCase()),...Object.keys(TYPES),'boss'];
 let customSprites=JSON.parse(localStorage.getItem('gunfall-sprites')||'{}'),editGrid=[],editTool='pen',editSize=16,painting=false;
 const pc=$('pixelCanvas'),pg=pc.getContext('2d');
-function defaultGrid(name,size){const rows=SPRITES[name]||SPRITES.player,out=Array.from({length:size},()=>Array(size).fill(''));rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.')out[Math.floor(y*size/rows.length)][Math.floor(x*size/row.length)]=v==='2'?'#ffffff':(chars.find(c=>c.name.toLowerCase()===name)?.color||TYPES[name]?.color||'#55eaff')}));return out}
+function defaultGrid(name,size){
+ const character=chars.find(c=>c.name.toLowerCase()===name);
+ if(!character){const rows=SPRITES[name]||SPRITES.player,out=Array.from({length:size},()=>Array(size).fill(''));rows.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.')out[Math.floor(y*size/rows.length)][Math.floor(x*size/row.length)]=v==='2'?'#ffffff':(TYPES[name]?.color||'#55eaff')}));return out}
+ // 16x16 connected pixel-art templates, using the original MD 2D game's compact drone proportions.
+ const C=character.color,ink='#111827',metal='#cbd5df',light='#f4f7fb',eye=({UZI:'#c78cff',V:'#ffe66d',N:'#ffe36b',J:'#ff6b8c',TESSA:'#8eeaff',CYN:'#ffcf55',THAD:'#75e0ba',DOLL:'#ff5d83',ALICE:'#d6a66d',KHAN:'#8bb8ff',LIZZY:'#ff8bcf',REBECCA:'#ff9b62',NORI:'#b89aff'})[character.name]||'#75e8f2';
+ const a=Array.from({length:16},()=>Array(16).fill(''));
+ const rect=(x,y,w,h,c)=>{for(let yy=Math.max(0,y);yy<Math.min(16,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(16,x+w);xx++)a[yy][xx]=c};
+ // feet, legs, torso and arms are joined into one readable drone silhouette
+ rect(4,12,3,3,ink);rect(9,12,3,3,ink);rect(5,12,2,2,metal);rect(9,12,2,2,metal);
+ rect(5,9,6,4,ink);rect(6,9,4,3,C);rect(3,9,3,2,ink);rect(10,9,3,2,ink);rect(4,10,2,2,metal);rect(10,10,2,2,metal);
+ // head and face plate
+ rect(3,2,10,7,ink);rect(4,3,8,5,metal);rect(5,4,6,3,light);rect(5,5,2,2,eye);rect(9,5,2,2,eye);rect(7,7,2,1,'#64748b');
+ // hair / hood silhouettes unique to each character
+ if(character.name==='UZI'){rect(2,1,12,3,ink);rect(2,2,3,5,C);rect(11,2,3,5,C);rect(3,0,8,2,ink);rect(12,3,2,5,ink)}
+ else if(character.name==='V'){rect(3,0,10,3,'#f5d66b');rect(2,2,3,5,'#f5d66b');rect(11,2,3,5,'#f5d66b');rect(12,6,2,4,'#f5d66b')}
+ else if(character.name==='N'){rect(3,0,10,3,light);rect(2,2,3,4,light);rect(11,2,3,4,light);rect(4,0,8,1,eye)}
+ else if(character.name==='J'){rect(3,0,10,3,ink);rect(4,1,8,2,C);rect(12,2,3,7,C);rect(13,7,2,2,ink)}
+ else if(character.name==='TESSA'){rect(2,1,12,3,light);rect(3,0,10,2,metal);rect(2,3,2,5,metal);rect(12,3,2,5,metal);rect(6,1,4,1,C)}
+ else if(character.name==='CYN'){rect(3,0,10,3,ink);rect(4,1,8,2,'#f4d35e');rect(2,3,2,5,ink);rect(12,3,2,5,ink);rect(6,0,4,1,eye)}
+ else if(character.name==='THAD'){rect(4,1,8,2,metal);rect(3,3,2,3,ink);rect(11,3,2,3,ink)}
+ else if(character.name==='DOLL'){rect(3,0,10,3,'#6f263e');rect(2,2,3,5,'#6f263e');rect(11,2,3,5,'#6f263e');rect(5,5,2,2,'#ff526e');rect(9,5,2,2,'#ff526e')}
+ else if(character.name==='ALICE'){rect(2,1,12,2,'#8b5e34');rect(4,0,8,2,'#a87948');rect(3,3,2,4,'#8b5e34');rect(11,3,2,4,'#8b5e34')}
+ else if(character.name==='KHAN'){rect(3,1,10,3,'#6b7f9d');rect(2,3,3,4,'#6b7f9d');rect(11,3,3,4,'#6b7f9d');rect(5,2,6,1,C)}
+ else if(character.name==='LIZZY'){rect(3,0,10,3,'#f2a6ca');rect(2,2,3,5,'#f2a6ca');rect(11,2,3,5,'#f2a6ca');rect(6,1,4,1,'#fff0f7')}
+ else if(character.name==='REBECCA'){rect(3,0,10,3,'#e87945');rect(2,2,3,5,'#e87945');rect(11,2,3,5,'#e87945');rect(4,1,2,2,'#ffd2a8')}
+ else if(character.name==='NORI'){rect(3,0,10,3,'#2d234c');rect(2,2,3,5,'#2d234c');rect(11,2,3,5,'#2d234c');rect(6,0,4,2,eye)}
+ // character color is repeated on the torso so each sprite remains recognizable at small scale
+ rect(7,9,2,2,C);
+ const out=Array.from({length:size},(_,y)=>Array.from({length:size},(_,x)=>a[Math.floor(y*16/size)][Math.floor(x*16/size)]));
+ return out
+}
 function loadGrid(){const name=$('spriteTarget').value;editGrid=(customSprites[name]||defaultGrid(name,editSize)).map(r=>r.slice());drawEditor()}
 function drawEditor(){const s=pc.width/editSize;pg.clearRect(0,0,pc.width,pc.height);for(let y=0;y<editSize;y++)for(let x=0;x<editSize;x++){pg.fillStyle=editGrid[y][x]||((x+y)%2?'#252b35':'#1b2029');pg.fillRect(x*s,y*s,s,s);pg.strokeStyle='#343e4b';pg.lineWidth=1;pg.strokeRect(x*s,y*s,s,s)}}
 function paintAt(e){const b=pc.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*editSize),y=Math.floor((e.clientY-b.top)/b.height*editSize);if(x<0||y<0||x>=editSize||y>=editSize)return;const color=$('pixelColor').value;if(editTool==='pick'){if(editGrid[y][x])$('pixelColor').value=editGrid[y][x];return}if(editTool==='fill'){const old=editGrid[y][x];if(old===color)return;const stack=[[x,y]],seen=new Set();while(stack.length){const [a,b]=stack.pop(),key=a+','+b;if(a<0||b<0||a>=editSize||b>=editSize||seen.has(key)||editGrid[b][a]!==old)continue;seen.add(key);editGrid[b][a]=color;stack.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}else editGrid[y][x]=editTool==='erase'?'':color;drawEditor()}
